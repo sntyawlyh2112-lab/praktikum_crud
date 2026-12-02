@@ -1,6 +1,10 @@
-﻿from django.shortcuts import render, redirect, get_object_or_404
+﻿import csv
+
+from django.shortcuts import render, redirect, get_object_or_404
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.http import HttpResponse
+from django.contrib.auth.decorators import login_required
 
 from .models import Mahasiswa
 from .forms import MahasiswaForm
@@ -8,7 +12,6 @@ from .forms import MahasiswaForm
 
 def daftar_mahasiswa(request):
     q = request.GET.get('q', '').strip()
-
     data_mahasiswa = Mahasiswa.objects.all()
 
     if q:
@@ -27,6 +30,32 @@ def daftar_mahasiswa(request):
     })
 
 
+def export_csv(request):
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="data_mahasiswa.csv"'
+    response.write('\ufeff')
+
+    writer = csv.writer(response)
+    writer.writerow([
+        'NIM', 'Nama', 'Email', 'Jurusan',
+        'Angkatan', 'Alamat', 'Tanggal Lahir'
+    ])
+
+    for mahasiswa in Mahasiswa.objects.all():
+        writer.writerow([
+            mahasiswa.nim,
+            mahasiswa.nama,
+            mahasiswa.email,
+            mahasiswa.get_jurusan_display(),
+            mahasiswa.angkatan,
+            mahasiswa.alamat,
+            mahasiswa.tanggal_lahir
+        ])
+
+    return response
+
+
+@login_required(login_url='login')
 def tambah_mahasiswa(request):
     if request.method == 'POST':
         form = MahasiswaForm(request.POST)
@@ -36,11 +65,10 @@ def tambah_mahasiswa(request):
     else:
         form = MahasiswaForm()
 
-    return render(request, 'mahasiswa/form.html', {
-        'form': form
-    })
+    return render(request, 'mahasiswa/form.html', {'form': form})
 
 
+@login_required(login_url='login')
 def edit_mahasiswa(request, id):
     mahasiswa = get_object_or_404(Mahasiswa, id=id)
 
@@ -58,6 +86,7 @@ def edit_mahasiswa(request, id):
     })
 
 
+@login_required(login_url='login')
 def hapus_mahasiswa(request, id):
     mahasiswa = get_object_or_404(Mahasiswa, id=id)
 

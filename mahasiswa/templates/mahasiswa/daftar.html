@@ -9,13 +9,38 @@
 <body class="bg-light">
 
 <div class="container py-5">
-    <h2>Data Mahasiswa</h2>
 
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h2>Data Mahasiswa</h2>
+
+        <div>
+            {% if user.is_authenticated %}
+                <span class="me-2">Halo, <strong>{{ user.username }}</strong></span>
+
+                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        Logout
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-primary">
+                    Login
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if user.is_authenticated %}
     <a href="{% url 'tambah_mahasiswa' %}" class="btn btn-primary mb-3">
         + Tambah Mahasiswa
     </a>
+    {% endif %}
 
-    <!-- FORM PENCARIAN -->
+    <a href="{% url 'export_csv' %}" class="btn btn-success mb-3">
+        Download CSV
+    </a>
+
     <form method="get" class="input-group mb-3">
         <input
             type="text"
@@ -24,61 +49,65 @@
             class="form-control"
             placeholder="Cari NIM, nama, atau jurusan"
         >
-        <button class="btn btn-outline-primary" type="submit">
-            Cari
-        </button>
-        <a href="{% url 'daftar_mahasiswa' %}" class="btn btn-secondary">
-            Reset
-        </a>
+        <button class="btn btn-outline-primary" type="submit">Cari</button>
+        <a href="{% url 'daftar_mahasiswa' %}" class="btn btn-secondary">Reset</a>
     </form>
 
-    <!-- TABEL DATA -->
-    <table class="table table-bordered table-striped">
-        <thead class="table-dark">
-            <tr>
-                <th>No</th>
-                <th>NIM</th>
-                <th>Nama</th>
-                <th>Email</th>
-                <th>Jurusan</th>
-                <th>Angkatan</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>No</th>
+                    <th>NIM</th>
+                    <th>Nama</th>
+                    <th>Email</th>
+                    <th>Jurusan</th>
+                    <th>Angkatan</th>
+                    <th>Alamat</th>
+                    <th>Tanggal Lahir</th>
+                    {% if user.is_authenticated %}
+                    <th>Aksi</th>
+                    {% endif %}
+                </tr>
+            </thead>
 
-        <tbody>
-            {% for mahasiswa in data_mahasiswa %}
-            <tr>
-                <td>{{ forloop.counter }}</td>
-                <td>{{ mahasiswa.nim }}</td>
-                <td>{{ mahasiswa.nama }}</td>
-                <td>{{ mahasiswa.email|default:"-" }}</td>
-                <td>{{ mahasiswa.jurusan }}</td>
-                <td>{{ mahasiswa.angkatan }}</td>
-                <td>
-                    <a href="{% url 'edit_mahasiswa' mahasiswa.id %}" class="btn btn-warning btn-sm">
-                        Edit
-                    </a>
-                    <a href="{% url 'hapus_mahasiswa' mahasiswa.id %}" class="btn btn-danger btn-sm">
-                        Hapus
-                    </a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="7" class="text-center">
-                    Data mahasiswa tidak ditemukan.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+            <tbody>
+                {% for mahasiswa in data_mahasiswa %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ mahasiswa.nim }}</td>
+                    <td>{{ mahasiswa.nama }}</td>
+                    <td>{{ mahasiswa.email|default:"-" }}</td>
+                    <td>{{ mahasiswa.get_jurusan_display }}</td>
+                    <td>{{ mahasiswa.angkatan }}</td>
+                    <td>{{ mahasiswa.alamat|default:"-" }}</td>
+                    <td>{{ mahasiswa.tanggal_lahir|date:"d-m-Y"|default:"-" }}</td>
 
-    <!-- PAGINATION -->
+                    {% if user.is_authenticated %}
+                    <td>
+                        <a href="{% url 'edit_mahasiswa' mahasiswa.id %}" class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
+                        <a href="{% url 'hapus_mahasiswa' mahasiswa.id %}" class="btn btn-danger btn-sm">
+                            Hapus
+                        </a>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if user.is_authenticated %}9{% else %}8{% endif %}" class="text-center">
+                        Data mahasiswa tidak ditemukan.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
     {% if data_mahasiswa.has_other_pages %}
     <nav class="mt-3">
         <ul class="pagination">
-
             {% if data_mahasiswa.has_previous %}
             <li class="page-item">
                 <a class="page-link" href="?page={{ data_mahasiswa.previous_page_number }}&q={{ q }}">
@@ -100,7 +129,6 @@
                 </a>
             </li>
             {% endif %}
-
         </ul>
     </nav>
     {% endif %}

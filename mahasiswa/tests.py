@@ -1,21 +1,30 @@
 ﻿from django.test import TestCase
 from django.urls import reverse
+from django.contrib.auth.models import User
 from .models import Mahasiswa
 
 
 class MahasiswaTestCase(TestCase):
 
     def setUp(self):
+        self.user = User.objects.create_user(
+            username='tester',
+            password='password123'
+        )
+
+        self.client.force_login(self.user)
+
         self.mahasiswa = Mahasiswa.objects.create(
             nim='001',
             nama='Budi',
             email='budi@gmail.com',
-            jurusan='Informatika',
+            jurusan='TI',
             angkatan=2024
         )
 
     def test_daftar_tampil(self):
         response = self.client.get(reverse('daftar_mahasiswa'))
+
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Budi')
 
@@ -26,7 +35,7 @@ class MahasiswaTestCase(TestCase):
                 'nim': '002',
                 'nama': 'Siti',
                 'email': 'siti@gmail.com',
-                'jurusan': 'Sistem Informasi',
+                'jurusan': 'SI',
                 'angkatan': 2024,
             }
         )
@@ -35,6 +44,7 @@ class MahasiswaTestCase(TestCase):
             response,
             reverse('daftar_mahasiswa')
         )
+
         self.assertTrue(
             Mahasiswa.objects.filter(nim='002').exists()
         )
@@ -46,7 +56,7 @@ class MahasiswaTestCase(TestCase):
                 'nim': '001',
                 'nama': 'Budi Baru',
                 'email': 'budi@gmail.com',
-                'jurusan': 'Informatika',
+                'jurusan': 'TI',
                 'angkatan': 2024,
             }
         )
