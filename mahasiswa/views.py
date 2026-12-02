@@ -30,6 +30,14 @@ def daftar_mahasiswa(request):
     })
 
 
+def detail_mahasiswa(request, id):
+    mahasiswa = get_object_or_404(Mahasiswa, id=id)
+
+    return render(request, 'mahasiswa/detail.html', {
+        'mahasiswa': mahasiswa
+    })
+
+
 def export_csv(request):
     response = HttpResponse(content_type='text/csv; charset=utf-8')
     response['Content-Disposition'] = 'attachment; filename="data_mahasiswa.csv"'

@@ -16,17 +16,12 @@
         <div>
             {% if user.is_authenticated %}
                 <span class="me-2">Halo, <strong>{{ user.username }}</strong></span>
-
                 <form method="post" action="{% url 'logout' %}" class="d-inline">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">
-                        Logout
-                    </button>
+                    <button type="submit" class="btn btn-danger">Logout</button>
                 </form>
             {% else %}
-                <a href="{% url 'login' %}" class="btn btn-primary">
-                    Login
-                </a>
+                <a href="{% url 'login' %}" class="btn btn-primary">Login</a>
             {% endif %}
         </div>
     </div>
@@ -42,13 +37,8 @@
     </a>
 
     <form method="get" class="input-group mb-3">
-        <input
-            type="text"
-            name="q"
-            value="{{ q }}"
-            class="form-control"
-            placeholder="Cari NIM, nama, atau jurusan"
-        >
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+               placeholder="Cari NIM, nama, atau jurusan">
         <button class="btn btn-outline-primary" type="submit">Cari</button>
         <a href="{% url 'daftar_mahasiswa' %}" class="btn btn-secondary">Reset</a>
     </form>
@@ -65,9 +55,7 @@
                     <th>Angkatan</th>
                     <th>Alamat</th>
                     <th>Tanggal Lahir</th>
-                    {% if user.is_authenticated %}
                     <th>Aksi</th>
-                    {% endif %}
                 </tr>
             </thead>
 
@@ -82,21 +70,28 @@
                     <td>{{ mahasiswa.angkatan }}</td>
                     <td>{{ mahasiswa.alamat|default:"-" }}</td>
                     <td>{{ mahasiswa.tanggal_lahir|date:"d-m-Y"|default:"-" }}</td>
-
-                    {% if user.is_authenticated %}
                     <td>
-                        <a href="{% url 'edit_mahasiswa' mahasiswa.id %}" class="btn btn-warning btn-sm">
+                        <a href="{% url 'detail_mahasiswa' mahasiswa.id %}"
+                           class="btn btn-info btn-sm mb-1">
+                            Detail
+                        </a>
+
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'edit_mahasiswa' mahasiswa.id %}"
+                           class="btn btn-warning btn-sm mb-1">
                             Edit
                         </a>
-                        <a href="{% url 'hapus_mahasiswa' mahasiswa.id %}" class="btn btn-danger btn-sm">
+
+                        <a href="{% url 'hapus_mahasiswa' mahasiswa.id %}"
+                           class="btn btn-danger btn-sm mb-1">
                             Hapus
                         </a>
+                        {% endif %}
                     </td>
-                    {% endif %}
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="{% if user.is_authenticated %}9{% else %}8{% endif %}" class="text-center">
+                    <td colspan="9" class="text-center">
                         Data mahasiswa tidak ditemukan.
                     </td>
                 </tr>
